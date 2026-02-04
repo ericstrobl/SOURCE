@@ -17,7 +17,7 @@ SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) is an algorithm tha
   For each subject s, these files exist:
 
   * Preprocessed resting BOLD in MNI space. The code uses:
-  .../<s>/func/<s>_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz
+  `.../<s>/func/<s>_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz`
 
   * Gray-matter mask in the same BOLD grid (thresholded). The code uses:
   .../<s>/func/<s>_GMmask_in_bold3mm_thr030.nii.gz
