@@ -1,4 +1,4 @@
-preprocess1_BSNIP2_CSF <- function() {
+preprocess_for_SOURCE <- function() {
 
   # ---------------------------------------------------------------------------
   # 0) Inputs / subject list
