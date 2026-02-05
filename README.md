@@ -78,3 +78,15 @@ Run SOURCE:
 
 > mod = SOURCE(proc,ques_mat,num_nuis)
 
+# Outputs of SOURCE
+
+A list with:
+
+* `score_mod`: model(s) obtained from maximizing the correlation
+  
+* `sources`: sources obtained from ICA
+
+* `test_cor`: correlation evaluated on the test set
+
+* `reg_mod`: iteratively-reweighted least squares model
+
