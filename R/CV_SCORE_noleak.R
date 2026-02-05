@@ -191,8 +191,6 @@ apply_gamma <- function(X, beta, gamma) {
 SCORE_opt <- function(Y, X, N, lambda, k = 100, tol = 1e-4) {
   # blockwise coordinate ascent
   
-  require(MASS)
-  
   partial = partialN_scaleX(Y,X,N); Y = partial$Y; X = partial$X
   
   # Dimensions
@@ -276,4 +274,5 @@ my_obj <- function(alpha,Y,X,beta,lambda,beta_old){
   cor = as.numeric( crossprod(u, v) / ( sqrt(crossprod(u)*crossprod(v) +1e-10) )) - lambda*sum(beta / (beta_old^2+1e-10) * beta)
   
   return(cor)
+
 }
