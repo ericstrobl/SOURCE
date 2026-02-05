@@ -17,8 +17,6 @@ SOURCE <- function(proc,
   #   TR: repetition time (default = 2 seconds)
   # ---------------------------------------------------------------------------
   
-  time <- proc.time()
-  
   X_smoothed <- proc$X_smoothed
   n_t <- proc$n_t
   subs <- proc$subs
@@ -121,7 +119,6 @@ SOURCE <- function(proc,
   }
   save(W, file = "W_GM_presmoothed_keepidx_detrended_SOURCE.RData")
   
-  time_Direct <- proc.time()
   print("computing conditional correlations")
   
   # Approximate local confounding using center-excluded Gaussian neighborhood
@@ -162,8 +159,6 @@ SOURCE <- function(proc,
   reg_mod <- tune_lambda_by_blobscore(W, theta, L_sym)
   
   save(file = "mod_Lsym_keepidx_detrended_SOURCE.RData", reg_mod)
-  
-  time_Direct <- (proc.time() - time_Direct)[3]
   
   # ---------------------------------------------------------------------------
   # Stage 3: Create subject-level source summaries + run SCORE (symptom axis learning)
@@ -213,7 +208,6 @@ SOURCE <- function(proc,
   # ---------------------------------------------------------------------------
   # SCORE fitting (train only) + leakage-free test prediction
   # ---------------------------------------------------------------------------
-  time_SCORE <- proc.time()
   print("Running SCORE")
   
   X_train <- ALFF_hat[train_idx, , drop = FALSE]
@@ -237,8 +231,6 @@ SOURCE <- function(proc,
     test_idx  = test_idx
   )
   
-  time_SCORE <- (proc.time() - time_SCORE)[3]
-  
   
   # ---------------------------------------------------------------------------
   # Return
@@ -247,8 +239,6 @@ SOURCE <- function(proc,
     score_mod = score_mod,
     sources = sources,
     test_cors = test_eval$cor,
-    time_Direct = time_Direct,
-    time_SCORE = time_SCORE,
     reg_mod = reg_mod
   ))
 }
