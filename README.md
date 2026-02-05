@@ -6,9 +6,9 @@ SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) is an algorithm tha
 
 > library(devtools)
 
-> install_github("ericstrobl/Mendelianization")
+> install_github("ericstrobl/SOURCE")
 
-> library(Mendelianization)
+> library(SOURCE)
 
 # Requirements
 
