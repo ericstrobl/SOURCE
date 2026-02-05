@@ -1,4 +1,4 @@
-SOURCE_github <- function(proc, 
+SOURCE <- function(proc, 
                    ques_mat,
                    num_nuis,
                    bold_path,
