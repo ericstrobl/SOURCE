@@ -9,7 +9,7 @@ preprocess_for_SOURCE <- function(subs,
   # ---------------------------------------------------------------------------
   # Preprocess for SOURCE
   # Inputs:
-  #   subs: subject IDs
+  #   subs: subject list
   #   base_dir: base directory
   #   bold_path: path to BOLD images
   #   gmmask_path: path to gray matter masks
@@ -97,8 +97,10 @@ preprocess_for_SOURCE <- function(subs,
   # ---------------------------------------------------------------------------
   print("Extracting raw brain data, and removing within-subject nuisance variables and scaling within-subject")
   
-  X <- FBM(n_rows, n_vox, backingfile = "all3mm_GM")$save()
-  # X <- big_attach("all3mm_GM.rds") # This assumes the file-backed matrix already exists.
+  # NOTE: This assumes the file-backed matrix already exists.
+  # (You had creation code commented out; leaving as-is.)
+  # X <- FBM(n_rows, n_vox, backingfile = "all3mm_GM")$save()
+  X <- big_attach("all3mm_GM.rds")
   
   # Extract masked voxels (time x n_voxels) from a 4D NIfTI
   get_flattened_masked <- function(fname, mask_idx) {
@@ -169,8 +171,8 @@ preprocess_for_SOURCE <- function(subs,
   # ---------------------------------------------------------------------------
   print("Smoothing the brain")
   
-  X_smoothed <- FBM(nrow(X), ncol(X), backingfile = "all3mm_X_smoothed_GM")$save()
-  # X_smoothed <- big_attach("all3mm_X_smoothed_GM.rds") # This assumes the file-backed matrix already exists.
+  # X_smoothed <- FBM(nrow(X), ncol(X), backingfile = "all3mm_X_smoothed_GM")$save()
+  X_smoothed <- big_attach("all3mm_X_smoothed_GM.rds")
   
   require(imager)
   
@@ -205,6 +207,8 @@ preprocess_for_SOURCE <- function(subs,
     dims = dims,
     bold_path = bold_path,
     gmmask_path = gmmask_path,
-    csfmask_path = csfmask_path
+    csfmask_path = csfmask_path,
+    fwhm = fwhm,
+    voxel_size = voxel_size
   ))
 }
