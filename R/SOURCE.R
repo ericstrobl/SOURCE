@@ -1,4 +1,4 @@
-SOURCE <- function(proc, 
+SOURCE_github <- function(proc, 
                    ques_mat,
                    num_nuis,
                    bold_path,
@@ -14,6 +14,8 @@ SOURCE <- function(proc,
   #   num_nuis: number of between-subject nuisance variables in quest_mat
   #   k: number of independent sources
   #   ncor: number of severity scores to extract
+  #   band: ALFF frequency band (default = 0.01 - 0.1 Hz)
+  #   TR: repetition time (default = 2 seconds)
   # ---------------------------------------------------------------------------
   
   time <- proc.time()
@@ -24,11 +26,13 @@ SOURCE <- function(proc,
   voxel_idx <- proc$voxel_idx
   X <- proc$X
   base_dir <- proc$base_dir
+  bold_path <- proc$bold_path
+  gmmask_path <- proc$gmmask_path
+  csfmask_path <- proc$csfmask_path
   dims <- proc$dims
+  fwhm <- proc$fwhm
+  voxel_size <- proc$voxel_size
   
-  # ---------------------------------------------------------------------------
-  # Dataset-specific artifacts (BSNIP2)
-  # ---------------------------------------------------------------------------
   gm_group <- readNIfTI("group_GMmask_3mm.nii", reorient = FALSE) > 0
   voxel_idx <- readRDS("group_GMmask_voxel_idx.rds")  # linear indices into gm_group array
   
@@ -59,7 +63,7 @@ SOURCE <- function(proc,
     ind.row = train_rows,
     verbose = FALSE
   )
-  save(file = "SVD_BSNIP2_centered_GM_detrended.RData", SVD)
+  save(file = "SVD_centered_GM_detrended.RData", SVD)
   
   print("Running ICA, then filtering")
   
@@ -92,16 +96,15 @@ SOURCE <- function(proc,
     sources[rest_u, ] <- Z_u[, 1:k, drop = FALSE] %*% t(ICA$W)
   }
   
-  # Filter ICA components (user-defined helper)
+  # Filter ICA components
+  csf_group     <- readNIfTI("group_CSFmask_3mm.nii", reorient = FALSE) > 0
+  csf_voxel_idx <- readRDS("group_CSFmask_voxel_idx.rds")
+  
   filtered <- filter_ICs(
-    sources[train_rows, ],
-    subs[train_idx],
-    n_t[train_idx],
-    base_dir,
-    gm_group,
-    voxel_idx,
-    X_smoothed,
-    train_rows = train_rows
+    sources[train_rows, ], subs[train_idx], n_t[train_idx], base_dir,
+    gm_group, voxel_idx,
+    X_smoothed, train_rows = train_rows,
+    csf_group = csf_group, csf_voxel_idx = csf_voxel_idx, csf_max_frac = 0.30
   )
   
   sources <- sources[, filtered$keep_idx, drop = FALSE]
@@ -123,7 +126,7 @@ SOURCE <- function(proc,
   print("computing conditional correlations")
   
   # Approximate local confounding using center-excluded Gaussian neighborhood
-  sigma <- fwhm_to_sigma(fwhm = 6, voxel_size = 3)  # must match smoothing call above
+  sigma <- fwhm_to_sigma(fwhm = fwhm, voxel_size = voxel_size)  # must match smoothing call above
   
   vol <- as.cimg(array(0, dims), x = dims[1], y = dims[2], z = dims[3], cc = 1)
   cx <- floor(dims[1] / 2) + 1
@@ -169,7 +172,7 @@ SOURCE <- function(proc,
   print("Creating subject-specific features from sources")
   
   QC <- matrix(0, length(subs), num_nuis+3)
-  Ys <- matrix(0, length(subs), ncol(ques_mat))
+  Ys <- matrix(0, length(subs), ncol(ques_mat)-(num_nuis+1))
   ALFF_hat <- matrix(0, length(subs), ncol(sources))
   
   row_start <- 1L
@@ -201,7 +204,7 @@ SOURCE <- function(proc,
     QC[i, num_nuis+3] <- tsnr_median(M)
     
     # Item-level outcomes
-    Ys[i, ] <- as.matrix(ques_mat[ip,(num_nuis+1):ncol(ques_mat)])
+    Ys[i, ] <- ques_mat[ip,(num_nuis+2):ncol(ques_mat)]
     
     row_start <- row_start + nt
   }
