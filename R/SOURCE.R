@@ -10,10 +10,10 @@ SOURCE <- function(proc,
   # SOURCE: train/test run
   # Inputs:
   #   proc: output list from preprocess1_BSNIP2_CSF() plus train_idx/test_idx
-  #   ques_mat: matrix of subject IDs, between-subject nuisance variables, and item-level questionnaire responses
+  #   ques_mat: matrix whose rows correspond to patients and whose columns, in order, contain subject IDs, between-subject nuisance variables, and item-level questionnaire responses
   #   num_nuis: number of between-subject nuisance variables in quest_mat
-  #   k: number of independent sources
-  #   ncor: number of severity scores to extract
+  #   k: number of independent sources (default = 100)
+  #   ncor: number of severity scores to extract (default = 1)
   #   band: ALFF frequency band (default = 0.01 - 0.1 Hz)
   #   TR: repetition time (default = 2 seconds)
   # ---------------------------------------------------------------------------
