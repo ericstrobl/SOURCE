@@ -40,15 +40,15 @@ Obtain subject IDs:
 
 Specify the base directory containing FSL preprocessed files:
 
-> base_dir = "C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL"
+> base_dir = "C:/Users/UserName/Documents/preprocessed_FSL"
 
 Specify the paths to the BOLD image, gray matter mask, and CSF mask for each subject ID s:
 
->  bold_path <- function(s) sprintf("C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL/%s/func/%s_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz", s, s)
+>  bold_path <- function(s) sprintf("C:/Users/UserName/Documents/preprocessed_FSL/%s/func/%s_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz", s, s)
 
->  gmmask_path <- function(s) sprintf("C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL/%s/func/%s_GMmask_in_bold3mm_thr030.nii.gz", s, s)
+>  gmmask_path <- function(s) sprintf("C:/Users/UserName/Documents/preprocessed_FSL/%s/func/%s_GMmask_in_bold3mm_thr030.nii.gz", s, s)
 
-> csfmask_path <- function(s) sprintf("C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL/%s/func/%s_CSFmask_in_bold3mm_thr070.nii.gz", s, s)
+> csfmask_path <- function(s) sprintf("C:/Users/UserName/Documents/preprocessed_FSL/%s/func/%s_CSFmask_in_bold3mm_thr070.nii.gz", s, s)
 
 Prepare the files for the SOURCE algorithm:
 
