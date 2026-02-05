@@ -1,7 +1,6 @@
 SOURCE <- function(proc, 
                    ques_mat,
                    num_nuis,
-                   bold_path,
                    k = 100,
                    ncor = 1,
                    band = c(0.01, 0.10),
