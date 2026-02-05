@@ -2,6 +2,8 @@
 
 SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) is an algorithm that uses a bilevel structural causal model to connect symptom dimensions to resting-state fMRI via independent latent sources that have localized, direct effects on BOLD activity. It aims to recover a small, anatomically specific set of localized root-causal maps that plausibly initiate pathological cascades and are selectively linked to interpretable symptom axes.
 
+All code was tested in R version 4.4.1.
+
 # Installation
 
 > library(devtools)
