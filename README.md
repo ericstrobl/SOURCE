@@ -64,7 +64,7 @@ Specify training and test splits:
 
 > proc$test_idx = setdiff(1:length(subs), proc$train_idx)
 
-Load subject-level data:
+Load subject-level data---a matrix whose rows correspond to patients and whose columns, in order, contain subject IDs, between-subject nuisance variables, and item-level questionnaire responses:
 
 > ques_mat <- as.matrix(read.csv("ques_mat.csv"))
 
