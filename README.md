@@ -32,29 +32,17 @@ SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) is an algorithm tha
 
 * All BOLD volumes and masks share the same 3D dimensions and voxel grid.
 
-# Preprocessing function (preprocess_for_SOURCE)
-
-Inputs:
-
-* subject list
-
-  subject_list.csv (one subject ID per row, no header), where IDs exactly match folder names under your base_dir.
-
-* A specific on-disk directory layout. The code uses:
-
-  C:/Users/EVS98/Documents/BSNIP2_preprocessed_FSL/<sub>/func/…
-
-Outputs:
-
-* proc
-
-  A list of attributes needed for the SOURCE algorithms
-
 # Example run
+
+Obtain subject IDs:
 
 > subs <- read.csv("subject_list.csv", header = FALSE)$V1
 
->  base_dir = "C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL"
+Specify the base directory containing FSL preprocessed files:
+
+> base_dir = "C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL"
+
+Specify the paths to the BOLD image, gray matter mask, and CSF mask for each subject ID s:
 
 >  bold_path <- function(s) sprintf("C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL/%s/func/%s_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz", s, s)
 
@@ -62,19 +50,29 @@ Outputs:
 
 > csfmask_path <- function(s) sprintf("C:/Users/UserName/Documents/BSNIP2_preprocessed_FSL/%s/func/%s_CSFmask_in_bold3mm_thr070.nii.gz", s, s)
 
+Prepare the files for the SOURCE algorithm:
+
 > preprocess_for_SOURCE <- function(subs,
                                   base_dir,
                                   bold_path,
                                   gmmask_path,
                                   csfmask_path)
-  
-> proc$train_idx = 1:length(subs)
 
-> proc$test_idx = 1:length(subs)
+Specify training and test splits:
+
+> proc$train_idx = sample(1:length(subs),round(0.75*length(subs)),replace=F)
+
+> proc$test_idx = setdiff(1:length(subs), proc$train_idx)
+
+Load subject-level data:
 
 > ques_mat <- as.matrix(read.csv("ques_mat.csv"))
 
+Specify number of nuisance variables in the subject-level data:
+
 > num_nuis = 6
+
+Run SOURCE:
 
 > mod = SOURCE(proc,ques_mat,num_nuis)
 
