@@ -14,7 +14,6 @@ solve_zeta_closed_form_L1 <- function(W, theta, L,
   
   B <- W * theta
   if (!inherits(L, "dsCMatrix")) L <- forceSymmetric(L)
-  stopifnot(isSymmetric(L))
   
   I_p <- Diagonal(p)
   
@@ -133,4 +132,5 @@ blob_score_L2 <- function(Z, L, eps = 1e-12) {
     scores[i] = smooth * comp  
   }
   return(mean(scores))
+
 }
