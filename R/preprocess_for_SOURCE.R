@@ -98,7 +98,6 @@ preprocess_for_SOURCE <- function(subs,
   print("Extracting raw brain data, and removing within-subject nuisance variables and scaling within-subject")
   
   # NOTE: This assumes the file-backed matrix already exists.
-  # (You had creation code commented out; leaving as-is.)
   # X <- FBM(n_rows, n_vox, backingfile = "all3mm_GM")$save()
   X <- big_attach("all3mm_GM.rds")
   
