@@ -75,9 +75,7 @@ preprocess_for_SOURCE <- function(subs, base_dir, bold_path, gmmask_path,
 
     # Regress out the within-scan confounds before voxel standardization.
     C <- build_confounds_matrix(cf)
-    csf_mean <- scale(rowMeans(get_flattened_masked(bold_paths[i], csf_voxel_idx)))
-    csf_d1 <- scale(c(0, diff(as.numeric(csf_mean))))
-    C2 <- cbind(C, csf_mean, csf_d1, scale(seq_len(nr)), scale(seq_len(nr)^2))
+    C2 <- cbind(C, scale(seq_len(nr)), scale(seq_len(nr)^2))
     if (!all(is.finite(C2)) || !all(is.finite(M)) || nrow(C2) != nr)
       stop("Check the BOLD, CSF and nuisance values for ", subs[i])
     M <- scale(regress_out(M, C2))
