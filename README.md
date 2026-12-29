@@ -11,7 +11,7 @@ library(SOURCE)
 
 ## Requirements
 
-For each participant, provide a preprocessed resting-state BOLD scan, a gray matter mask, and a confounds file.
+For each participant, provide a preprocessed resting-state BOLD scan, a gray matter mask, and a confounds file. All scans and masks must share the same voxel grid.
 
 This example uses the following files in `preprocessed/<ID>/func/`.
 
