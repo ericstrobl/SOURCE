@@ -11,13 +11,12 @@ library(SOURCE)
 
 ## Requirements
 
-For each participant, provide a preprocessed resting-state BOLD scan, gray matter and CSF masks, and a confounds file. All scans and masks must share the same voxel grid.
+For each participant, provide a preprocessed resting-state BOLD scan, a gray matter mask, and a confounds file.
 
 This example uses the following files in `preprocessed/<ID>/func/`.
 
 - `<ID>_bold.nii.gz`
 - `<ID>_GMmask.nii.gz`
-- `<ID>_CSFmask.nii.gz`
 - `<ID>_*desc-confounds_timeseries.tsv`
 
 ## Example run
@@ -35,9 +34,8 @@ Specify the image paths and prepare the scans. Use a separate working directory 
 base_dir <- "preprocessed"
 bold_path <- function(s) file.path(base_dir, s, "func", paste0(s, "_bold.nii.gz"))
 gmmask_path <- function(s) file.path(base_dir, s, "func", paste0(s, "_GMmask.nii.gz"))
-csfmask_path <- function(s) file.path(base_dir, s, "func", paste0(s, "_CSFmask.nii.gz"))
 
-proc <- preprocess_for_SOURCE(subs, base_dir, bold_path, gmmask_path, csfmask_path,
+proc <- preprocess_for_SOURCE(subs, base_dir, bold_path, gmmask_path,
                               TR = 2, voxel_size = 3)
 ```
 
