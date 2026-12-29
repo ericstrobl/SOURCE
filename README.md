@@ -1,6 +1,6 @@
 # SOURCE
 
-SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) uses resting-state fMRI to estimate where intrinsic brain activity originates and identify the combination of symptoms most strongly associated with each source.
+SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) uses resting-state fMRI to perform **root-causal mapping** by estimating where intrinsic brain activity originates and identifying the combination of symptoms most strongly associated with each source.
 
 ## Installation
 
