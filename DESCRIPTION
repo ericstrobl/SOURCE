@@ -1,11 +1,13 @@
 Package: SOURCE
 Type: Package
-Title: SOURCE
-Version: 0.1.0
+Title: Root-Causal Mapping of Psychopathology from Resting-State fMRI
+Version: 0.2.0
 Author: Anonymized
 Maintainer: Anonymized <ericvonstrobl@gmail.com>
-Description: SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) is an algorithm that uses a bilevel structural causal model to connect symptom dimensions to resting-state fMRI via independent latent sources that have localized, direct effects on BOLD activity.
-Depends: oro.nifti, data.table, bigstatsr, imager, ica, Matrix, RSpectra
+Description: Estimates latent sources of resting-state fMRI activity and maps
+    their likely sites of origin. Links participant-level source activity to
+    symptom composites using cross-fitted adjustment, canonical correlation
+    analysis and permutation tests with family-wise error correction.
+Imports: oro.nifti, data.table, bigstatsr, imager, ica, Matrix, MASS, stats
 License: CC BY-NC 4.0
 Encoding: UTF-8
-LazyData: true

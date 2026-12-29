@@ -1,92 +1,77 @@
-# SOURCE 
+# SOURCE
 
-SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) is an algorithm that uses a bilevel structural causal model to connect symptom dimensions to resting-state fMRI via independent latent sources that have localized, direct effects on BOLD activity. It aims to recover a small, anatomically specific set of localized root-causal maps that plausibly initiate pathological cascades and are selectively linked to interpretable symptom axes.
+SOURCE (Symptom-Oriented Uncovering of Root-Causal Elements) estimates where intrinsic brain activity originates and which combination of symptoms is most strongly associated with each source after adjustment. Under the model assumptions, sites of origin on causal paths to a symptom composite are *root-causal regions*.
 
-All code was tested in R version 4.4.1.
+## Installation
 
-# Installation
+```r
+# install.packages("remotes")
+remotes::install_github("ericstrobl/SOURCE")
+library(SOURCE)
+```
 
-> library(devtools)
+## Example
 
-> install_github("ericstrobl/SOURCE")
+Use a fresh working directory for each analysis. Preprocessing creates the group masks, voxel indices, scan counts and two file-backed matrices here. SOURCE writes intermediate results with fixed filenames. Keep this directory private because the saved files can include participant identifiers, brain data and symptom ratings.
 
-> library(SOURCE)
+Start with one preprocessed resting-state BOLD image per participant. The scans and thresholded gray matter and CSF masks must share a grid and orientation. Each confounds TSV should contain one row per volume, motion parameters, aCompCor regressors and framewise displacement.
 
-# Requirements
+```r
+subs <- readLines("participant_ids.txt")
+base_dir <- "preprocessed"
 
-* Standard FSL/fMRI preprocessing outputs already generated
+bold_path <- function(s) file.path(base_dir, s, "func", paste0(s, "_bold.nii.gz"))
+gmmask_path <- function(s) file.path(base_dir, s, "func", paste0(s, "_GMmask.nii.gz"))
+csfmask_path <- function(s) file.path(base_dir, s, "func", paste0(s, "_CSFmask.nii.gz"))
 
-  For each subject s, these files exist:
+proc <- preprocess_for_SOURCE(subs, base_dir, bold_path, gmmask_path, csfmask_path,
+                              TR = 2, voxel_size = 3, fwhm = 6)
+```
 
-  * Preprocessed resting BOLD in MNI space. For example, we use:
-  `.../<s>/func/<s>_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz`
+Adapt the paths to your data. The default confounds pattern is `<base_dir>/<ID>/func/<ID>_*desc-confounds_timeseries.tsv`. To use another layout, pass a `confound_path` function. Supply TR in seconds, either one value or one per participant, and isotropic voxel size and smoothing FWHM in millimeters.
 
-  * Gray-matter mask in the same BOLD grid (thresholded). For example, we use:
-  `.../<s>/func/<s>_GMmask_in_bold3mm_thr030.nii.gz`
+The questionnaire file contains participant IDs in the first column (named `ID` here), followed by numeric covariates and then numeric symptom items. For example, if the first two columns after ID are age and sex, use `num_nuis = 2`. Use indicator columns for categorical covariates. SOURCE adds mean framewise displacement, the fraction of motion-flagged volumes and median temporal signal-to-noise ratio.
 
-  * CSF mask in the same 3mm BOLD grid (thresholded). For example, we use:
-  `.../<s>/func/<s>_CSFmask_in_bold3mm_thr070.nii.gz`
+```r
+ques_mat <- read.csv("ques_mat.csv", check.names = FALSE, colClasses = c(ID = "character"))
+num_nuis <- 2
+mod <- SOURCE(proc, ques_mat, num_nuis)
+mod$source_results
+```
 
-  * Confounds TSV (pattern must match). The code uses:
-  `.../<s>/func/<s>_*desc-confounds_timeseries.tsv`
+If your symptom and covariate matrices already follow `proc$subs` order, the equivalent call is
 
-* Consistent image geometry across subjects
+```r
+proc$Ys <- Ys
+proc$covariates <- covariates
+mod <- SOURCE_trte(proc)
+```
 
-* All BOLD volumes and masks share the same 3D dimensions and voxel grid.
+The defaults are 100 components, five-fold cross-fitting and 100,000 permutations. Set `proc$k` and `proc$nperm` to change the component and permutation counts.
 
-# Example run
+## Manual component review
 
-Obtain subject IDs:
+To review imaging artifacts before testing, use this workflow in place of the full run above.
 
-> subs <- read.csv("subject_list.csv", header = FALSE)$V1
+```r
+proc$nperm <- 0
+mod <- SOURCE(proc, ques_mat, num_nuis)
 
-Specify the base directory containing FSL preprocessed files:
+# Review the components in this fit. Enter the excluded IC numbers below.
+excluded <- integer(0)
+load("Y_QC_m_detrended_SOURCE.RData")
+keep <- setdiff(source_ids, excluded)
+res <- DML_CCA(S = ALFF_hat[, keep, drop = FALSE], Y = Ys, N = QC)
+res$p_FWER
+```
 
-> base_dir = "C:/Users/UserName/Documents/preprocessed_FSL"
+Keep at least two components. Only retained sources enter the adjustment models and the family of tests. The column names preserve the original IC numbers. Use the saved summaries from the reviewed fit because a new ICA run can change component order.
 
-Specify the paths to the BOLD image, gray matter mask, and CSF mask for each subject ID s:
+## Outputs
 
->  bold_path <- function(s) sprintf("C:/Users/UserName/Documents/preprocessed_FSL/%s/func/%s_task-rest_space-MNI152NLin2009cAsym_desc-preproc_bold_3mm.nii.gz", s, s)
+- `sources` contains estimated source time courses. `ALFF_hat` contains each participant's log ALFF from 0.01 to 0.10 Hz.
+- `W` and `theta` contain marginal and two-hop partial correlations with unsmoothed voxel signals. `maps_direct` contains their absolute product. Columns follow `proc$voxel_idx`.
+- `maps_direct_thresholded` contains the original scores in regions selected for display. Thresholding has no effect on symptom testing.
+- `source_results` summarizes the full analysis. `alpha` contains the composite weights and `marginal_cor` contains residual item correlations. `rho`, `p` and `p_FWER` give canonical correlations, permutation p-values and Westfall–Young adjusted p-values. After manual review, read these quantities from `res`.
 
->  gmmask_path <- function(s) sprintf("C:/Users/UserName/Documents/preprocessed_FSL/%s/func/%s_GMmask_in_bold3mm_thr030.nii.gz", s, s)
-
-> csfmask_path <- function(s) sprintf("C:/Users/UserName/Documents/preprocessed_FSL/%s/func/%s_CSFmask_in_bold3mm_thr070.nii.gz", s, s)
-
-Prepare the files for the SOURCE algorithm:
-
-> preprocess_for_SOURCE <- function(subs,
-                                  base_dir,
-                                  bold_path,
-                                  gmmask_path,
-                                  csfmask_path)
-
-Specify training and test splits:
-
-> proc$train_idx = sample(1:length(subs),round(0.75*length(subs)),replace=F)
-
-> proc$test_idx = setdiff(1:length(subs), proc$train_idx)
-
-Load subject-level data---a matrix whose rows correspond to patients and whose columns, in order, contain subject IDs, between-subject nuisance variables, and item-level questionnaire responses:
-
-> ques_mat <- as.matrix(read.csv("ques_mat.csv"))
-
-Specify number of nuisance variables in the subject-level data:
-
-> num_nuis = 6
-
-Run SOURCE:
-
-> mod = SOURCE(proc,ques_mat,num_nuis)
-
-# Outputs of SOURCE
-
-A list with:
-
-* `score_mod`: model(s) obtained from maximizing the correlation
-  
-* `sources`: sources obtained from ICA
-
-* `test_cor`: correlation evaluated on the test set
-
-* `reg_mod`: iteratively-reweighted least squares model
-
+The five intermediate saves contain the SVD, the whitened data and ICA fit, the marginal correlations, the partial correlations, and the participant-level matrices used for testing.
