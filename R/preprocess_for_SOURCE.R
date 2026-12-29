@@ -1,6 +1,6 @@
 # Inputs are preprocessed, registered images and thresholded masks on one grid.
 preprocess_for_SOURCE <- function(subs, base_dir, bold_path, gmmask_path,
-                                  csfmask_path, fwhm = 6, voxel_size = 3,
+                                  fwhm = 6, voxel_size = 3,
                                   TR = 2, confound_path = NULL) {
   subs <- as.character(subs)
   if (length(TR) == 1L) TR <- rep(TR, length(subs))
@@ -35,20 +35,14 @@ preprocess_for_SOURCE <- function(subs, base_dir, bold_path, gmmask_path,
     which(count >= ceiling(0.8 * length(subs)))
   }
   voxel_idx <- mask_indices(gmmask_path)
-  csf_voxel_idx <- mask_indices(csfmask_path)
-  if (!length(voxel_idx) || !length(csf_voxel_idx))
-    stop("The group gray matter or CSF mask is empty.")
+  if (!length(voxel_idx))
+    stop("The group gray matter mask is empty.")
   # Save the group masks on the input grid and preserve the reference geometry.
   group_mask_img <- readNIfTI(gmmask_path(subs[1]), reorient=TRUE)
   group_mask_img[] <- 0L
   group_mask_img[voxel_idx] <- 1L
-  group_csf_mask_img <- group_mask_img
-  group_csf_mask_img[] <- 0L
-  group_csf_mask_img[csf_voxel_idx] <- 1L
   writeNIfTI(group_mask_img, filename=paste0("group_GMmask_",voxel_size,"mm"))
-  writeNIfTI(group_csf_mask_img, filename=paste0("group_CSFmask_",voxel_size,"mm"))
   saveRDS(voxel_idx, file="group_GMmask_voxel_idx.rds")
-  saveRDS(csf_voxel_idx, file="group_CSFmask_voxel_idx.rds")
 
   n_t <- vapply(bold_paths, function(path) {
     shape <- dim(readNIfTI(path, reorient=TRUE))
@@ -77,7 +71,7 @@ preprocess_for_SOURCE <- function(subs, base_dir, bold_path, gmmask_path,
     C <- build_confounds_matrix(cf)
     C2 <- cbind(C, scale(seq_len(nr)), scale(seq_len(nr)^2))
     if (!all(is.finite(C2)) || !all(is.finite(M)) || nrow(C2) != nr)
-      stop("Check the BOLD, CSF and nuisance values for ", subs[i])
+      stop("Check the BOLD and nuisance values for ", subs[i])
     M <- scale(regress_out(M, C2))
     M[is.nan(M)] <- 0
     X[rows, ] <- M
@@ -90,6 +84,6 @@ preprocess_for_SOURCE <- function(subs, base_dir, bold_path, gmmask_path,
   list(X_smoothed=X_smoothed, X=X, subs=subs, n_t=n_t, TR=TR,
        voxel_idx=voxel_idx, group_mask_img=group_mask_img, dims=dims,
        base_dir=base_dir, bold_paths=bold_paths, confound_paths=confound_paths,
-       bold_path=bold_path, gmmask_path=gmmask_path, csfmask_path=csfmask_path,
+       bold_path=bold_path, gmmask_path=gmmask_path,
        fwhm=fwhm, voxel_size=voxel_size)
 }
